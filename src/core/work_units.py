@@ -12,6 +12,7 @@ from src.core.usage import Usage
 MAX_EVENT_CONTENT = 1600
 MAX_UNIT_EVIDENCE = 6000
 MAX_DAILY_WORK_UNITS = 20
+DESKTOP_SOURCES = {"codexdesktop", "claudedesktop"}
 MAX_SESSION_WORK_UNITS = 5
 SESSION_GAP_THRESHOLD = timedelta(hours=1)
 # Longer pauses between a session's messages don't count as time spent in it.
@@ -218,6 +219,9 @@ def _cap_units_per_day(units: List[WorkUnit]) -> List[WorkUnit]:
     into far more than MAX_DAILY_WORK_UNITS candidates on its own. Keep each
     session's own highest-scoring chunks before ranking across the whole day,
     so other sessions that day still get a fair shot at the remaining slots.
+
+    A desktop app session is short next to a day of CLI work and would never
+    make the ranking, so its best chunk gets a slot first.
     """
     by_session: Dict[Tuple[str, str, str], List[WorkUnit]] = {}
     for unit in units:
@@ -231,9 +235,16 @@ def _cap_units_per_day(units: List[WorkUnit]) -> List[WorkUnit]:
             :MAX_SESSION_WORK_UNITS
         ]
     ]
-    return sorted(survivors, key=lambda unit: unit.score, reverse=True)[
-        :MAX_DAILY_WORK_UNITS
-    ]
+    ranked = sorted(survivors, key=lambda unit: unit.score, reverse=True)
+    reserved: Dict[Tuple[str, str, str], WorkUnit] = {}
+    for unit in ranked:
+        if unit.source in DESKTOP_SOURCES:
+            reserved.setdefault((unit.project, unit.source, unit.session_id), unit)
+    first = list(reserved.values())
+    rest = [unit for unit in ranked if not any(unit is kept for kept in first)]
+    return sorted(
+        (first + rest)[:MAX_DAILY_WORK_UNITS], key=lambda unit: unit.score, reverse=True
+    )
 
 
 def build_work_units(

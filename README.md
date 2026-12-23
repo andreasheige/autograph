@@ -175,10 +175,12 @@ related vault folders:
 python3 run_vault_graph_index.py
 ```
 
-#### 9. Saving Claude Desktop Conversations
+#### 9. Claude Desktop: Saving Conversations and Reading the Vault
 Desktop chats are stored on claude.ai, not on disk, so Autograph only sees the
-ones you save. `run_desktop_capture_server.py` is a local MCP server with one
-tool, `save_to_autograph`. Say **"autograph this"** (or "save this") in a chat.
+ones you save. `run_desktop_capture_server.py` is a local MCP server with three
+tools. `search_autograph` and `read_autograph` let a chat look up your plans,
+memory, daily notes, deep dives and wiki; raw capture, client folders and wiki
+pages marked `origin: knowit` stay closed. `save_to_autograph` saves the chat. Say **"autograph this"** (or "save this") in a chat.
 Claude summarises the conversation and the tool writes:
 
 - a standalone note: `sessions/claudedesktop/<id>.md` in the vault

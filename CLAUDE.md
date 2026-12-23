@@ -7,7 +7,7 @@ what they don't.
 ## Common commands
 
 ```bash
-python3 -m pytest tests/ -q              # full suite, quiet (101 tests, ~1s)
+python3 -m pytest tests/ -q              # full suite, quiet (~1s)
 python3 run_daily_backfill.py --days 7   # what the 08:00 launchd job runs
 ```
 
@@ -123,6 +123,12 @@ documented as cursor-free and is safe to call read-only.
   note's **Session:** link points to, and `write_session_note` never
   overwrites an existing file, so the stub writer leaves it alone. The server
   speaks MCP over stdout: a stray `print` there corrupts the protocol.
+- **What a desktop chat may read is an allow-list** in `src/core/vault_reader.py`.
+  A new vault folder stays closed until it is added there. Never open `events/`,
+  `clients/` or wiki pages with `origin: knowit`.
+- **Desktop sessions get their slot before the day's ranking** (`DESKTOP_SOURCES`
+  in `work_units.py`). Without it a busy CLI day filled `MAX_DAILY_WORK_UNITS`
+  and every Codex Desktop session was dropped.
 - **Cleanup deletes only what a rule proves worthless.** `VaultCleanupAgent`
   runs unattended every week, so a new rule must name why its files have no
   value (empty, untouched placeholder, or a copy of something that still exists

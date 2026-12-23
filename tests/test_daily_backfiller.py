@@ -137,6 +137,29 @@ def test_work_units_split_a_session_once_evidence_overflows():
     assert sum(len(unit.events) for unit in day_units) == 3
 
 
+def test_a_desktop_session_keeps_a_slot_on_a_busy_day():
+    timestamp = datetime(2026, 8, 29, 9, 0, tzinfo=timezone.utc)
+    events = [
+        {
+            "timestamp": timestamp + timedelta(minutes=index),
+            "date": "2026-08-29",
+            "project": "project",
+            "source": "claude",
+            "session_id": f"session-{index}",
+            "role": role,
+            "content": f"Meaningful work item {index} {role}",
+        }
+        for index in range(MAX_DAILY_WORK_UNITS + 4)
+        for role in ("user", "assistant")
+    ]
+    events.append({**events[0], "source": "codexdesktop", "session_id": "app", "content": "One short chat"})
+
+    units = build_work_units(events, [])["2026-08-29"]
+
+    assert len(units) == MAX_DAILY_WORK_UNITS
+    assert "codexdesktop" in [unit.source for unit in units]
+
+
 def test_work_units_cap_chunks_per_session_before_the_day_cap():
     timestamp = datetime(2026, 8, 29, 9, 0, tzinfo=timezone.utc)
     # A gap beyond SESSION_GAP_THRESHOLD between every event forces one
